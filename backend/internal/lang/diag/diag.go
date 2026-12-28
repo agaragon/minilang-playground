@@ -11,8 +11,10 @@ import (
 type Phase string
 
 const (
-	Lexer  Phase = "lexer"
-	Parser Phase = "parser"
+	Lexer    Phase = "lexer"
+	Parser   Phase = "parser"
+	Compiler Phase = "compiler"
+	Runtime  Phase = "runtime"
 )
 
 // Code is a stable, machine-readable identifier for a kind of error.
@@ -24,6 +26,15 @@ const (
 	UnexpectedToken     Code = "unexpected_token"
 	NumberOutOfRange    Code = "number_out_of_range"
 	NestingTooDeep      Code = "nesting_too_deep"
+
+	UndeclaredVariable Code = "undeclared_variable"
+	DuplicateVariable  Code = "duplicate_variable"
+
+	DivisionByZero           Code = "division_by_zero"
+	NumberOverflow           Code = "number_overflow"
+	InstructionLimitExceeded Code = "instruction_limit_exceeded"
+	OutputLimitExceeded      Code = "output_limit_exceeded"
+	StackOverflow            Code = "stack_overflow"
 )
 
 // Diagnostic is an error in the user's program, as opposed to a failure of the

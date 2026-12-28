@@ -9,7 +9,10 @@ type Program struct {
 }
 
 // Stmt is one of Let, Assign, Print or While.
-type Stmt interface{ isStmt() }
+type Stmt interface {
+	isStmt()
+	SourceSpan() source.Span
+}
 
 // Expr is one of Number, Variable, Negate or Binary.
 type Expr interface{ isExpr() }
@@ -112,3 +115,8 @@ func (Number) isExpr()   {}
 func (Variable) isExpr() {}
 func (Negate) isExpr()   {}
 func (Binary) isExpr()   {}
+
+func (s Let) SourceSpan() source.Span    { return s.Span }
+func (s Assign) SourceSpan() source.Span { return s.Span }
+func (s Print) SourceSpan() source.Span  { return s.Span }
+func (s While) SourceSpan() source.Span  { return s.Span }
