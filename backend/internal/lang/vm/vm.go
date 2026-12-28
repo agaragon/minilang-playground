@@ -161,7 +161,7 @@ func (m *machine) print(in bytecode.Instruction) error {
 		return fail(diag.OutputLimitExceeded, in,
 			fmt.Sprintf("program exceeded the limit of %d printed values", m.limits.MaxOutput))
 	}
-	m.output = append(m.output, formatNumber(m.pop()))
+	m.output = append(m.output, FormatNumber(m.pop()))
 	return nil
 }
 
@@ -193,9 +193,9 @@ func (m *machine) variables() []Variable {
 	return variables
 }
 
-// formatNumber uses the shortest exact representation, switching to scientific
+// FormatNumber uses the shortest exact representation, switching to scientific
 // notation only for extreme magnitudes.
-func formatNumber(value float64) string {
+func FormatNumber(value float64) string {
 	magnitude := math.Abs(value)
 	switch {
 	case value == 0:
