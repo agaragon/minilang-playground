@@ -1,0 +1,8 @@
+# Coverage reports
+coverage.out
+coverage.html
+
+# Frontend
+node_modules/
+dist/
+coverage/
