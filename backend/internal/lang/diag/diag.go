@@ -26,6 +26,7 @@ const (
 	UnexpectedToken     Code = "unexpected_token"
 	NumberOutOfRange    Code = "number_out_of_range"
 	NestingTooDeep      Code = "nesting_too_deep"
+	StatementTooLong    Code = "statement_too_long"
 
 	UndeclaredVariable Code = "undeclared_variable"
 	DuplicateVariable  Code = "duplicate_variable"

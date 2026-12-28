@@ -17,6 +17,12 @@ import (
 // overflow.
 const MaxNesting = 100
 
+// MaxOperators is how many arithmetic operators a statement can have. Each one
+// makes the tree a level deeper, even without parentheses: "1 + 1 + 1" is
+// (1 + 1) + 1. Together with MaxNesting, it bounds the depth of the tree for
+// whoever walks or encodes it.
+const MaxOperators = 1000
+
 var additiveOps = map[token.Kind]ast.BinaryOp{
 	token.Plus:  ast.Add,
 	token.Minus: ast.Subtract,
@@ -50,9 +56,10 @@ func Parse(tokens []token.Token) (ast.Program, error) {
 }
 
 type parser struct {
-	tokens  []token.Token
-	pos     int
-	nesting int
+	tokens    []token.Token
+	pos       int
+	nesting   int // levels open now
+	operators int // arithmetic operators in the current statement
 }
 
 // statementsUntil parses { statement } and stops before the end token.
@@ -70,6 +77,8 @@ func (p *parser) statementsUntil(end token.Kind) ([]ast.Stmt, error) {
 
 // statement = let | assignment | print | while ;
 func (p *parser) statement() (ast.Stmt, error) {
+	p.operators = 0
+
 	switch p.current().Kind {
 	case token.Let:
 		return p.let()
@@ -235,6 +244,11 @@ func (p *parser) leftAssociative(
 		if !ok {
 			return left, nil
 		}
+		if p.operators == MaxOperators {
+			return nil, fail(diag.StatementTooLong, p.current(),
+				fmt.Sprintf("statement has more than %d arithmetic operators", MaxOperators))
+		}
+		p.operators++
 		p.advance()
 
 		right, err := operand()

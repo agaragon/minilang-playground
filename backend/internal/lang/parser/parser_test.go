@@ -213,6 +213,20 @@ func TestParseNestingCountsOnlyOpenLevels(t *testing.T) {
 	parse(t, strings.Repeat("print -(1);", 2*parser.MaxNesting))
 }
 
+func TestParseLimitsOperatorsPerStatement(t *testing.T) {
+	sum := func(operators int) string { return "print 1" + strings.Repeat("+1", operators) + ";" }
+
+	parse(t, sum(parser.MaxOperators)+sum(parser.MaxOperators)) // counted per statement
+
+	want := diag.Diagnostic{
+		Phase: diag.Parser, Code: diag.StatementTooLong,
+		Message: "statement has more than 1000 arithmetic operators", Span: span(1, 2008, 1, 2009),
+	}
+	if got := parseError(t, sum(parser.MaxOperators+1)); got != want {
+		t.Errorf("diagnostic = %+v, want %+v", got, want)
+	}
+}
+
 // FuzzParse checks that any token list from the lexer yields either a program
 // or a diagnostic from the parser.
 func FuzzParse(f *testing.F) {

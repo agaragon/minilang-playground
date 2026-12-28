@@ -4,13 +4,16 @@ import (
 	"encoding/json"
 	"errors"
 	"log/slog"
+	"math"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 
 	"github.com/agaragon/minilang-playground/backend/internal/httpapi"
+	"github.com/agaragon/minilang-playground/backend/internal/lang/parser"
 	"github.com/agaragon/minilang-playground/backend/internal/lang/source"
+	"github.com/agaragon/minilang-playground/backend/internal/lang/vm"
 	"github.com/agaragon/minilang-playground/backend/internal/playground"
 )
 
@@ -101,6 +104,34 @@ func TestCreateExecutionDescribesEveryNode(t *testing.T) {
 	if got := body.AST.String(); got != want {
 		t.Errorf("ast = %s\nwant %s", got, want)
 	}
+}
+
+func TestCreateExecutionEncodesTheDeepestTree(t *testing.T) {
+	const loop = "while (1 < 2) { "
+	blocks := parser.MaxNesting / 2
+	parens := parser.MaxNesting - blocks
+	code := strings.Repeat(loop, blocks) +
+		"print " + strings.Repeat("(", parens) + "1" + strings.Repeat(")", parens) +
+		strings.Repeat("+1", parser.MaxOperators) + ";" + strings.Repeat("}", blocks)
+
+	response := send(t, realRunner(), http.MethodPost, executions, `{"source":"`+code+`","include":["ast"]}`)
+
+	var body struct{ AST node }
+	if err := json.Unmarshal(response.Body.Bytes(), &body); err != nil {
+		t.Fatal(err)
+	}
+	if response.Code != http.StatusOK || body.AST.Type != "Program" {
+		t.Errorf("response = %d with root %q, want 200 with the tree", response.Code, body.AST.Type)
+	}
+}
+
+func TestUnencodableResultIsAnInternalError(t *testing.T) {
+	runner := runnerFunc(func(string) (playground.Result, error) {
+		infinite := []vm.Variable{{Name: "x", Value: math.Inf(1)}}
+		return playground.Result{Execution: &vm.Execution{Variables: infinite}}, nil
+	})
+	response := send(t, runner, http.MethodPost, executions, `{"source":""}`)
+	assertError(t, response, http.StatusInternalServerError, "internal_error")
 }
 
 func TestRequestErrors(t *testing.T) {

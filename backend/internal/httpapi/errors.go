@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 )
 
@@ -24,9 +25,14 @@ func writeError(w http.ResponseWriter, err *apiError) {
 }
 
 func writeJSON(w http.ResponseWriter, status int, body any) {
+	// Encode before sending the status, so that a failure can still become a
+	// 500 in withRecovery. It would be a bug, since every body is ours.
+	encoded, err := json.Marshal(body)
+	if err != nil {
+		panic(fmt.Sprintf("httpapi: encode response: %v", err))
+	}
+
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
-	// The status is already sent, so a failed write can only mean that the
-	// client went away.
-	_ = json.NewEncoder(w).Encode(body)
+	_, _ = w.Write(encoded) // fails only when the client went away
 }
