@@ -10,7 +10,10 @@ import (
 // Phase identifies the stage that found the error.
 type Phase string
 
-const Lexer Phase = "lexer"
+const (
+	Lexer  Phase = "lexer"
+	Parser Phase = "parser"
+)
 
 // Code is a stable, machine-readable identifier for a kind of error.
 type Code string
@@ -18,6 +21,9 @@ type Code string
 const (
 	UnexpectedCharacter Code = "unexpected_character"
 	MalformedNumber     Code = "malformed_number"
+	UnexpectedToken     Code = "unexpected_token"
+	NumberOutOfRange    Code = "number_out_of_range"
+	NestingTooDeep      Code = "nesting_too_deep"
 )
 
 // Diagnostic is an error in the user's program, as opposed to a failure of the

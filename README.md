@@ -11,7 +11,7 @@ Source ─lexer→ tokens ─parser→ AST ─compiler→ bytecode ─vm→ saí
 
 - [x] Código-fonte (`Source`) e posições
 - [x] Lexer
-- [ ] Parser
+- [x] Parser
 - [ ] Compilador
 - [ ] VM
 - [ ] API HTTP
@@ -93,6 +93,8 @@ go tool cover -html=coverage.out
 | `internal/lang/diag` | Erros no programa do usuário |
 | `internal/lang/token` | Tipos de token |
 | `internal/lang/lexer` | Código-fonte → tokens |
+| `internal/lang/ast` | Nós da árvore sintática |
+| `internal/lang/parser` | Tokens → AST |
 
 ## Decisões de design
 
@@ -105,5 +107,13 @@ go tool cover -html=coverage.out
   gerar erros falsos em cascata; para programas curtos, não compensa.
 - **Lexer escrito à mão.** Um laço simples torna diretos o controle de posição e
   as mensagens de erro, como tratar `1.2.3` como um único número malformado.
+- **Parser de descida recursiva.** Cada regra da gramática é um método. A
+  precedência vem da estrutura: `expression` chama `term`, que chama `unary`,
+  então `*` agrupa antes de `+`. Cada método sabe o que esperava, o que gera
+  mensagens como `expected ';', found 'print'`. Pratt parsing compensaria com
+  mais níveis de operadores; aqui são só dois.
+- **Limite de aninhamento.** Até 100 parênteses, sinais de menos ou blocos
+  abertos ao mesmo tempo. Sem isso, um código com milhares de `(` poderia
+  esgotar a pilha, e em Go isso derruba o processo sem chance de recuperação.
 - **Comparações fora das expressões.** O `while` funciona sem introduzir um tipo
   booleano nem erros de tipo durante a execução.
